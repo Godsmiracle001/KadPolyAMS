@@ -1,0 +1,66 @@
+{
+  "name": "kadpoly-attendance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node node_modules/next/dist/bin/next dev --webpack --port 3100",
+    "build": "node node_modules/prisma/build/index.js generate && node node_modules/next/dist/bin/next build --webpack",
+    "start": "node node_modules/next/dist/bin/next start --port 3100",
+    "postinstall": "node node_modules/prisma/build/index.js generate",
+    "seed": "node node_modules/tsx/dist/cli.mjs prisma/seed.ts",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:integration": "node node_modules/tsx/dist/cli.mjs scripts/integration.ts",
+    "test:e2e": "node node_modules/@playwright/test/cli.js test",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "db:migrate": "node node_modules/prisma/build/index.js migrate dev",
+    "db:deploy": "node node_modules/prisma/build/index.js migrate deploy",
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:local": "node scripts/local-postgres.mjs",
+    "bootstrap:admin": "node node_modules/tsx/dist/cli.mjs scripts/bootstrap-admin.ts",
+    "format": "node node_modules/prettier/bin/prettier.cjs --write src scripts prisma/seed.ts e2e",
+    "test:bootstrap": "node scripts/verify-bootstrap.mjs",
+    "start:local": "node scripts/start-local.mjs"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "@radix-ui/react-slot": "^1.2.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.16.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.3.0",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@tailwindcss/postcss": "^4.1.16",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "embedded-postgres": "^18.4.0-beta.17",
+    "prettier": "^3.9.10",
+    "prisma": "^7.0.0",
+    "tailwindcss": "^4.1.16",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

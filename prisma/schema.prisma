@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  ADMIN
+  LECTURER
+  STUDENT
+}
+enum Semester {
+  FIRST
+  SECOND
+}
+enum SessionStatus {
+  DRAFT
+  FINALIZED
+  CANCELLED
+}
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+model User {
+  id String @id @default(cuid())
+  username String @unique
+  passwordHash String
+  role Role
+  isActive Boolean @default(true)
+  mustChangePassword Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  student Student?
+  lecturer Lecturer?
+  sessions AuthSession[]
+  classes ClassSession[]
+  attendance Attendance[]
+  settings AttendanceSettings[]
+  auditLogs AuditLog[]
+}
+model AuthSession {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  csrfToken String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model LoginAttempt {
+  key String @id
+  count Int @default(1)
+  windowStart DateTime @default(now())
+}
+model Department {
+  id String @id @default(cuid())
+  name String
+  code String @unique
+  students Student[]
+  lecturers Lecturer[]
+  courses Course[]
+  settings AttendanceSettings?
+}
+model Student {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  matricNumber String @unique
+  fullName String
+  departmentId String
+  department Department @relation(fields:[departmentId],references:[id],onDelete:Restrict)
+  level String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  enrollments Enrollment[]
+  attendance Attendance[]
+  @@index([departmentId,level])
+}
+model Lecturer {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  staffId String @unique
+  fullName String
+  departmentId String
+  department Department @relation(fields:[departmentId],references:[id],onDelete:Restrict)
+  assignments CourseAssignment[]
+}
+model Course {
+  id String @id @default(cuid())
+  courseCode String @unique
+  courseTitle String
+  departmentId String
+  department Department @relation(fields:[departmentId],references:[id],onDelete:Restrict)
+  assignments CourseAssignment[]
+}
+model AcademicSession {
+  id String @id @default(cuid())
+  sessionName String @unique
+  isActive Boolean @default(false)
+  assignments CourseAssignment[]
+}
+model CourseAssignment {
+  id String @id @default(cuid())
+  courseId String
+  course Course @relation(fields:[courseId],references:[id],onDelete:Restrict)
+  lecturerId String
+  lecturer Lecturer @relation(fields:[lecturerId],references:[id],onDelete:Restrict)
+  academicSessionId String
+  academicSession AcademicSession @relation(fields:[academicSessionId],references:[id],onDelete:Restrict)
+  semester Semester
+  enrollments Enrollment[]
+  classSessions ClassSession[]
+  @@unique([courseId,academicSessionId,semester])
+  @@index([lecturerId])
+}
+model Enrollment {
+  id String @id @default(cuid())
+  studentId String
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  courseAssignmentId String
+  assignment CourseAssignment @relation(fields:[courseAssignmentId],references:[id],onDelete:Restrict)
+  enrolledAt DateTime @default(now())
+  @@unique([studentId,courseAssignmentId])
+  @@index([courseAssignmentId])
+}
+model ClassSession {
+  id String @id @default(cuid())
+  courseAssignmentId String
+  assignment CourseAssignment @relation(fields:[courseAssignmentId],references:[id],onDelete:Restrict)
+  classDate DateTime @db.Date
+  sessionNumber Int
+  topic String
+  status SessionStatus @default(DRAFT)
+  createdBy String
+  creator User @relation(fields:[createdBy],references:[id],onDelete:Restrict)
+  createdAt DateTime @default(now())
+  attendance Attendance[]
+  @@unique([courseAssignmentId,classDate,sessionNumber])
+  @@index([status,classDate])
+}
+model Attendance {
+  id String @id @default(cuid())
+  studentId String
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  classSessionId String
+  classSession ClassSession @relation(fields:[classSessionId],references:[id],onDelete:Restrict)
+  status AttendanceStatus
+  recordedBy String
+  recorder User @relation(fields:[recordedBy],references:[id],onDelete:Restrict)
+  recordedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([studentId,classSessionId])
+  @@index([classSessionId])
+}
+model AttendanceSettings {
+  id String @id @default(cuid())
+  departmentId String @unique
+  department Department @relation(fields:[departmentId],references:[id],onDelete:Restrict)
+  minimumPercentage Float @default(75)
+  warningMargin Float @default(5)
+  updatedBy String
+  updater User @relation(fields:[updatedBy],references:[id],onDelete:Restrict)
+  updatedAt DateTime @updatedAt
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String
+  actor User @relation(fields:[actorId],references:[id],onDelete:Restrict)
+  action String
+  entityType String
+  entityId String
+  timestamp DateTime @default(now())
+  metadata Json?
+  @@index([timestamp])
+}
