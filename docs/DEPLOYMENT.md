@@ -2,6 +2,8 @@
 
 ## Vercel origin configuration
 
+The committed `vercel.json` runs `npm run db:deploy && npm run build` on Vercel. Connecting Neon and deploying this configuration applies the committed migrations before building. The migration CLI prefers `DIRECT_URL`, `DATABASE_URL_UNPOOLED`, or `POSTGRES_URL_NON_POOLING` when provided, then falls back to `DATABASE_URL`. Application queries continue to use `DATABASE_URL`, which may be pooled. Keep migration credentials private in Vercel environment variables.
+
 Use `APP_URL=https://kad-poly-ams.vercel.app` for the current production site. The Origin check also accepts exact project, deployment and branch domains supplied by Vercel through `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` and `VERCEL_BRANCH_URL` when `VERCEL=1`. Enable automatic exposure of system environment variables in Vercel if disabled. These system values contain hostnames without an `https://` prefix. Arbitrary Vercel domains and caller-supplied Host/Forwarded headers are never trusted. Stale HTTP/localhost APP_URL values are ignored on Vercel. Session CSRF-token validation remains required for authenticated mutations.
 
 After pushing a change, verify that the Vercel deployment for that commit reaches Ready and serves the production domain. An invalid-login diagnostic should pass origin validation and reach authentication/database validation. A database connection or missing-table error after that requires hosted PostgreSQL configuration and migrations; a 401 means credentials were rejected. Local demonstration credentials are not automatically copied into a hosted database.
