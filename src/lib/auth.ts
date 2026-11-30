@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { randomBytes, createHash } from "node:crypto";
 import { db } from "./db";
 import type { Role } from "@/generated/prisma/client";
+import { isTrustedOrigin } from "./origin";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -42,9 +43,7 @@ export async function authorizeMutation(
     );
 }
 export function checkOrigin(request: Request) {
-  const expected = new URL(process.env.APP_URL || "http://localhost:3100")
-    .origin;
-  if (request.headers.get("origin") !== expected)
+  if (!isTrustedOrigin(request.headers.get("origin")))
     throw new ApiError(403, "Invalid request origin.");
 }
 export async function createSession(userId: string) {
